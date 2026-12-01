@@ -43,9 +43,14 @@ pip install -r requirements.txt
 
 ## Run
 
+For the chat, create a file named `.env` next to `app.py` with this line (it is listed in `.gitignore`):
+
+```
+GROQ_API_KEY=your-key
+```
+
 ```powershell
 python make_dummy.py          # creates dummy Excel files (overwrites files with the same names)
-$env:GROQ_API_KEY="your-key"  # needed only for the chat
 streamlit run app.py
 ```
 

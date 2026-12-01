@@ -2,6 +2,7 @@ import json
 import os
 import re
 from io import BytesIO
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -11,6 +12,20 @@ from groq import Groq
 MODEL = "openai/gpt-oss-20b"
 NONE = "(none)"
 AV_COL, MDM_COL = "AV Status", "MDM Status"
+
+
+def load_key(path):
+    """Read GROQ_API_KEY from a .env file, if there is one."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, _, value = line.partition("=")
+        value = value.strip().strip("\"'")
+        if name.strip() == "GROQ_API_KEY" and value:
+            os.environ["GROQ_API_KEY"] = value
+
+
+load_key(Path(__file__).with_name(".env"))
 
 st.set_page_config(page_title="AV & MDM Compliance", layout="wide")
 st.title("AV & MDM Compliance Dashboard")
@@ -457,7 +472,7 @@ with ask_tab:
             chat.append({"role": "user", "content": question})
             show(chat[-1])
             if not os.environ.get("GROQ_API_KEY"):
-                st.error("GROQ_API_KEY is not set in this terminal.")
+                st.error("GROQ_API_KEY is not set. Add it to the .env file next to app.py.")
             else:
                 answered = []
                 for asked, replied in zip(chat, chat[1:]):
